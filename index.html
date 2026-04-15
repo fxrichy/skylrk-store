@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#f7fcff">
+    <title>SKYLRK</title>
+    <meta name="description" content="OFFICIAL WEB STORE">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Animated Gradient Background */
+        #gradient-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at 50% 30%, #9dd5f1, #8fd5ff);
+            animation: gradientShift 20s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background: radial-gradient(ellipse at 50% 30%, #9dd5f1, #8fd5ff); }
+            50% { background: radial-gradient(ellipse at 40% 40%, #a8e0f5, #9fd8ff); }
+        }
+        
+        /* Glass Morphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        
+        .glass-pill {
+            border-radius: 50px;
+        }
+        
+        /* Logo Styles */
+        .header-logo-pill {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .header-logo-pill:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Menu Pill */
+        .header-menu-pill {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            z-index: 100;
+        }
+        
+        /* Navigation */
+        .header-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 32px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            z-index: 90;
+        }
+        
+        .header-nav.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .header-nav-link {
+            color: white;
+            font-size: 48px;
+            font-weight: 300;
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            transition: opacity 0.3s ease;
+        }
+        
+        .header-nav-link:hover {
+            opacity: 0.6;
+        }
+        
+        /* Buttons */
+        .header-cart-btn,
+        .header-menu-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            color: #333;
+            transition: opacity 0.3s ease;
+        }
+        
+        .header-cart-btn:hover,
+        .header-menu-btn:hover {
+            opacity: 0.6;
+        }
+        
+        /* Menu Icon Animation */
+        .menu-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .header-menu-btn.is-open .menu-icon {
+            transform: rotate(45deg);
+        }
+        
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 40px;
+            padding: 120px 40px 40px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+        
+        .product-info {
+            padding: 20px;
+        }
+        
+        .product-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .product-price {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* Cart Drawer */
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100%;
+            background: white;
+            z-index: 200;
+            transition: right 0.4s ease;
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .cart-drawer.is-open {
+            right: 0;
+        }
+        
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            z-index: 150;
+        }
+        
+        .cart-overlay.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 60px 40px;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-nav-link {
+                font-size: 32px;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+                padding: 100px 20px 20px;
+            }
+            
+            .cart-drawer {
+                width: 100%;
+                right: -100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Grain Overlay */
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body x-data="{ cartOpen: false, menuOpen: false, cart: [] }">
+    <!-- Gradient Background -->
+    <canvas id="gradient-canvas"></canvas>
+    
+    <!-- Grain Overlay -->
+    <div class="grain-overlay"></div>
+    
+    <!-- Logo Pill -->
+    <a href="/" class="header-logo-pill glass glass-pill" aria-label="SKYLRK">
+        <svg class="w-full max-w-[180px]" viewBox="0 0 220 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#333" font-size="16" font-weight="600" letter-spacing="8">SKYLRK</text>
+        </svg>
+    </a>
+    
+    <!-- Menu Pill -->
+    <div class="header-menu-pill glass glass-pill" x-data="{ cartCount: 0 }">
+        <button class="header-cart-btn" type="button" aria-label="Open cart" @click="cartOpen = true">
+            <span class="text-sm font-medium" x-text="cartCount">0</span>
+        </button>
+        
+        <button
+            class="header-menu-btn"
+            type="button"
+            aria-label="Toggle menu"
+            :aria-expanded="menuOpen"
+            @click="menuOpen = !menuOpen"
+            :class="{ 'is-open': menuOpen }"
+        >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" class="menu-icon">
+                <path d="M20.0049 9.99294C20.0049 9.27516 19.4252 8.69542 18.7074 8.69542L12.9099 8.69542C12.0265 8.69542 11.3087 7.97763 11.2995 7.08501L11.3087 1.29674C11.3087 0.57895 10.729 -0.000793457 10.0112 -0.000793457C9.29343 -0.000793457 8.71364 0.57895 8.71364 1.29674V7.09421C8.71364 7.97763 7.99585 8.69542 7.10323 8.70462L1.29655 8.69542C0.578771 8.69542 -0.000976563 9.27516 -0.000976563 9.99294C-0.000976563 10.7107 0.578771 11.2905 1.29655 11.2905H7.09403C7.97745 11.2905 8.69523 12.0082 8.70444 12.9009L8.70444 18.6984C8.70444 19.4162 9.28421 19.9959 10.002 19.9959C10.7197 19.9959 11.2995 19.4162 11.2995 18.6984L11.2995 12.9009C11.2995 12.0174 12.0172 11.2997 12.9099 11.2905L18.7074 11.2905C19.4252 11.2905 20.0049 10.7107 20.0049 9.99294Z" fill="currentColor"/>
+            </svg>
+        </button>
+    </div>
+    
+    <!-- Navigation Overlay -->
+    <nav class="header-nav" :class="{ 'is-open': menuOpen }">
+        <a href="/" class="header-nav-link" @click="menuOpen = false">Shop</a>
+        <a href="#contact" class="header-nav-link" @click="menuOpen = false">Contact</a>
+        <a href="#policies" class="header-nav-link" @click="menuOpen = false">Policies</a>
+        <a href="#wallpapers" class="header-nav-link" @click="menuOpen = false">Wallpapers</a>
+        <a href="https://www.instagram.com/skylrk/" class="header-nav-link" @click="menuOpen = false" target="_blank" rel="noopener noreferrer">IG</a>
+    </nav>
+    
+    <!-- Cart Overlay -->
+    <div class="cart-overlay" :class="{ 'is-open': cartOpen }" @click="cartOpen = false"></div>
+    
+    <!-- Cart Drawer -->
+    <div class="cart-drawer" :class="{ 'is-open': cartOpen }">
+        <div class="h-full flex flex-col">
+            <div class="flex items-center justify-between p-6 border-b">
+                <h2 class="text-lg font-medium">Cart</h2>
+                <button @click="cartOpen = false" class="p-2 hover:opacity-60 transition-opacity">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="flex-1 overflow-auto p-6">
+                <p class="text-gray-500 text-center py-12">Your cart is empty</p>
+            </div>
+            <div class="p-6 border-t">
+                <div class="flex justify-between mb-4">
+                    <span class="font-medium">Subtotal</span>
+                    <span class="font-medium">$0.00</span>
+                </div>
+                <button class="w-full bg-black text-white py-4 rounded-full font-medium hover:opacity-80 transition-opacity">
+                    Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="min-h-screen flex items-center justify-center pt-32 pb-20 px-6">
+            <div class="text-center max-w-4xl">
+                <h1 class="text-6xl md:text-8xl font-light mb-6 tracking-tight" style="color: #1a1a1a;">
+                    OFFICIAL<br/>WEB STORE
+                </h1>
+                <p class="text-lg text-gray-600 mb-12">Premium streetwear essentials</p>
+                <a href="#shop" class="inline-flex items-center gap-2 bg-black text-white px-8 py-4 rounded-full font-medium hover:opacity-80 transition-opacity">
+                    Shop Now
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </a>
+            </div>
+        </section>
+        
+        <!-- Products Section -->
+        <section id="shop" class="py-20">
+            <div class="product-grid">
+                <!-- Product 1 -->
+                <div class="product-card" onclick="alert('Product details coming soon')">
+                    <div class="product-image flex items-center justify-center bg-gray-100">
+                        <span class="text-gray-400">Product Image</span>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">SKYLRK Essential Tee</h3>
+                        <p class="product-price">$45.00</p>
+                    </div>
+                </div>
+                
+                <!-- Product 2 -->
+                <div class="product-card" onclick="alert('Product details coming soon')">
+                    <div class="product-image flex items-center justify-center bg-gray-100">
+                        <span class="text-gray-400">Product Image</span>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">SKYLRK Hoodie</h3>
+                        <p class="product-price">$85.00</p>
+                    </div>
+                </div>
+                
+                <!-- Product 3 -->
+                <div class="product-card" onclick="alert('Product details coming soon')">
+                    <div class="product-image flex items-center justify-center bg-gray-100">
+                        <span class="text-gray-400">Product Image</span>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">SKYLRK Cap</h3>
+                        <p class="product-price">$35.00</p>
+                    </div>
+                </div>
+                
+                <!-- Product 4 -->
+                <div class="product-card" onclick="alert('Product details coming soon')">
+                    <div class="product-image flex items-center justify-center bg-gray-100">
+                        <span class="text-gray-400">Product Image</span>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">SKYLRK Tote Bag</h3>
+                        <p class="product-price">$25.00</p>
+                    </div>
+                </div>
+                
+                <!-- Product 5 -->
+                <div class="product-card" onclick="alert('Product details coming soon')">
+                    <div class="product-image flex items-center justify-center bg-gray-100">
+                        <span class="text-gray-400">Product Image</span>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">SKYLRK Socks (3-Pack)</h3>
+                        <p class="product-price">$20.00</p>
+                    </div>
+                </div>
+                
+                <!-- Product 6 -->
+                <div class="product-card" onclick="alert('Product details coming soon')">
+                    <div class="product-image flex items-center justify-center bg-gray-100">
+                        <span class="text-gray-400">Product Image</span>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">SKYLRK Phone Case</h3>
+                        <p class="product-price">$30.00</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 SKYLRK. All rights reserved.</p>
+        <div class="flex justify-center gap-6 mt-4">
+            <a href="#" class="text-gray-600 hover:text-gray-900 transition-colors">Privacy</a>
+            <a href="#" class="text-gray-600 hover:text-gray-900 transition-colors">Terms</a>
+            <a href="#" class="text-gray-600 hover:text-gray-900 transition-colors">Contact</a>
+        </div>
+    </footer>
+    
+    <script>
+        // Animated gradient effect
+        const canvas = document.getElementById('gradient-canvas');
+        let hue = 200;
+        
+        function animateGradient() {
+            hue = (hue + 0.1) % 360;
+            const color1 = `hsl(${hue}, 70%, 85%)`;
+            const color2 = `hsl(${(hue + 20) % 360}, 70%, 80%)`;
+            canvas.style.background = `radial-gradient(ellipse at 50% 30%, ${color1}, ${color2})`;
+            requestAnimationFrame(animateGradient);
+        }
+        
+        // Uncomment to enable animation
+        // animateGradient();
+    </script>
+</body>
+</html>
